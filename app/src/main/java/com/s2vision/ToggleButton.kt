@@ -91,4 +91,3 @@ class ToggleButton(
     fun detach(wm: WindowManager) {
         wm.removeView(view)
     }
-}
