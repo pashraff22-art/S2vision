@@ -216,4 +216,3 @@ class AimController(private val svc: AccessibilityService) {
 
     private fun build(s: GestureDescription.StrokeDescription): GestureDescription =
         GestureDescription.Builder().addStroke(s).build()
-}
