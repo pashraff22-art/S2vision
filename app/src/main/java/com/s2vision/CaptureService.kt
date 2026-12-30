@@ -210,7 +210,6 @@ class CaptureService : Service() {
                     espView?.targets = emptyList()
                     espView?.invalidate()
                 }
-                toggleButton?.updateStatus(targets.size, AimService.instance != null)
             }
 
             AimService.instance?.controller?.let { c ->
