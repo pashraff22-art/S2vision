@@ -7,8 +7,8 @@ data class Target(val box: RectF, val center: PointF)
 
 object Vision {
     private const val CELL = 20
-    private const val RED_THRESHOLD = 14
-    private const val MIN_CLUSTER = 4
+    private const val RED_THRESHOLD = 4
+    private const val MIN_CLUSTER = 2
 
     fun analyze(bytes: ByteArray, w: Int, h: Int): List<Target> {
         val cols = (w + CELL - 1) / CELL
@@ -25,18 +25,20 @@ object Vision {
             var x = 0
             while (x < w) {
                 val i = (y * w + x) * 4
-                val r = bytes[i].toInt() and 0xFF
-                val g = bytes[i + 1].toInt() and 0xFF
-                val b = bytes[i + 2].toInt() and 0xFF
-                if (isRed(r, g, b)) {
-                    val cx = x / CELL
-                    val cy = y / CELL
-                    val idx = cy * cols + cx
-                    count[idx]++
-                    if (x < minX[idx]) minX[idx] = x
-                    if (y < minY[idx]) minY[idx] = y
-                    if (x > maxX[idx]) maxX[idx] = x
-                    if (y > maxY[idx]) maxY[idx] = y
+                if (i + 2 < bytes.size) {
+                    val r = bytes[i].toInt() and 0xFF
+                    val g = bytes[i + 1].toInt() and 0xFF
+                    val b = bytes[i + 2].toInt() and 0xFF
+                    if (isRed(r, g, b)) {
+                        val cx = x / CELL
+                        val cy = y / CELL
+                        val idx = cy * cols + cx
+                        count[idx]++
+                        if (x < minX[idx]) minX[idx] = x
+                        if (y < minY[idx]) minY[idx] = y
+                        if (x > maxX[idx]) maxX[idx] = x
+                        if (y > maxY[idx]) maxY[idx] = y
+                    }
                 }
                 x += 2
             }
@@ -94,5 +96,6 @@ object Vision {
     }
 
     private fun isRed(r: Int, g: Int, b: Int): Boolean {
-        return r > 140 && r > g * 1.35f && r > b * 1.35f
+        return r > 110 && r > g * 1.2f && r > b * 1.2f
     }
+}
