@@ -9,7 +9,7 @@ class AimService : AccessibilityService() {
         var instance: AimService? = null
     }
 
-    lateinit var controller: AimController
+    var controller: AimController? = null
         private set
 
     override fun onServiceConnected() {
@@ -22,9 +22,8 @@ class AimService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        if (::controller.isInitialized) {
-            controller.stop()
-        }
+        controller?.stop()
+        controller = null
         instance = null
         super.onDestroy()
     }
