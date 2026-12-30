@@ -14,8 +14,8 @@ class AimService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        instance = this
         controller = AimController(this)
+        instance = this
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
