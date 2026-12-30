@@ -62,6 +62,16 @@ class CaptureService : Service() {
         }
     }
 
+    private fun displaySize(): Pair<Int, Int> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = windowManager.currentWindowMetrics.bounds
+            b.width() to b.height()
+        } else {
+            val dm = resources.displayMetrics
+            dm.widthPixels to dm.heightPixels
+        }
+    }
+
     private fun addOverlay() {
         if (!Settings.canDrawOverlays(this)) {
             toast("Нет разрешения «Поверх других приложений»")
@@ -131,17 +141,14 @@ class CaptureService : Service() {
                 }
             }, handler)
 
-            val dm = resources.displayMetrics
-            val w = dm.widthPixels
-            val h = dm.heightPixels
-
+            val (w, h) = displaySize()
             frameBytes = ByteArray(w * h * 4)
             imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
             virtualDisplay = projection!!.createVirtualDisplay(
                 "s2vision",
                 w,
                 h,
-                dm.densityDpi,
+                resources.displayMetrics.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 imageReader!!.surface,
                 null,
@@ -176,12 +183,20 @@ class CaptureService : Service() {
                 frameBytes = bytes
             }
 
-            if (plane.pixelStride == 4 && plane.rowStride == w * 4) {
+            buffer.rewind()
+            val need = w * 4
+            if (plane.pixelStride == 4 && plane.rowStride == need && buffer.remaining() >= bytes.size) {
+                buffer.position(0)
                 buffer.get(bytes)
             } else {
+                val row = ByteArray(need)
                 for (y in 0 until h) {
-                    buffer.position(y * plane.rowStride)
-                    buffer.get(bytes, y * w * 4, w * 4)
+                    val pos = y * plane.rowStride
+                    if (pos + need <= buffer.limit()) {
+                        buffer.position(pos)
+                        buffer.get(row, 0, need)
+                        System.arraycopy(row, 0, bytes, y * need, need)
+                    }
                 }
             }
 
@@ -195,6 +210,7 @@ class CaptureService : Service() {
                     espView?.targets = emptyList()
                     espView?.invalidate()
                 }
+                toggleButton?.updateStatus(targets.size, AimService.instance != null)
             }
 
             val aim = AimService.instance
