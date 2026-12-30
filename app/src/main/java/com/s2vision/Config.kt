@@ -4,15 +4,15 @@ object Config {
     var espOn = true
     var aimOn = true
 
-    var aimFov = 420f
+    var aimFov = 450f
     var aimOffsetY = 18f
     var sensitivity = 1.0f
 
-    var maxStepPerTick = 70f
-    var minStepPerTick = 3f
-    var snapDist = 220f
-    var tickMs = 12L
-    var strokeMs = 20L
+    var maxStepPerTick = 110f
+    var minStepPerTick = 4f
+    var snapDist = 160f
+    var tickMs = 20L
+    var strokeMs = 12L
 
     var instantSnap = false
     var humanJitter = true
