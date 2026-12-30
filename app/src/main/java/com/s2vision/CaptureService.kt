@@ -213,9 +213,7 @@ class CaptureService : Service() {
                 toggleButton?.updateStatus(targets.size, AimService.instance != null)
             }
 
-            val aim = AimService.instance
-            if (aim != null) {
-                val c = aim.controller
+            AimService.instance?.controller?.let { c ->
                 c.screen(w, h)
                 if (!c.wasStarted()) {
                     c.start()
