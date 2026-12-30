@@ -4,5 +4,4 @@
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canPerformGestures="true"
-    android:notificationTimeout="100"
-    android:isAccessibilityTool="true"></accessibility-service>
+    android:notificationTimeout="100"></accessibility-service>
