@@ -71,7 +71,11 @@ class AimController(private val svc: AccessibilityService) {
     }
 
     private fun step(now: Long) {
-        if (!Config.aimOn || w == 0) return
+        if (!Config.aimOn) {
+            release()
+            return
+        }
+        if (w == 0) return
         targetLost(now)
         if (!hasTarget) {
             release()
