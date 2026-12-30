@@ -13,6 +13,7 @@ class AimService : AccessibilityService() {
         private set
 
     override fun onServiceConnected() {
+        super.onServiceConnected()
         instance = this
         controller = AimController(this)
     }
@@ -21,7 +22,9 @@ class AimService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        controller.stop()
+        if (::controller.isInitialized) {
+            controller.stop()
+        }
         instance = null
         super.onDestroy()
     }
