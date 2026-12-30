@@ -28,6 +28,7 @@ class CaptureService : Service() {
     private var imageReader: ImageReader? = null
     private lateinit var windowManager: WindowManager
     private var espView: EspView? = null
+    private var toggleButton: ToggleButton? = null
     private var lastFrame = 0L
 
     private val thread = HandlerThread("capture").apply { start() }
@@ -38,6 +39,14 @@ class CaptureService : Service() {
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         createNotificationChannel()
         addOverlay()
+
+        val tb = ToggleButton(
+            this,
+            onToggleAim = { Config.aimOn = !Config.aimOn },
+            onToggleEsp = { Config.espOn = !Config.espOn }
+        )
+        tb.attach(windowManager)
+        toggleButton = tb
     }
 
     private fun createNotificationChannel() {
@@ -137,6 +146,9 @@ class CaptureService : Service() {
         if (Config.espOn) {
             espView?.targets = targets
             handler.post { espView?.invalidate() }
+        } else if (espView?.targets?.isNotEmpty() == true) {
+            espView?.targets = emptyList()
+            handler.post { espView?.invalidate() }
         }
 
         val aim = AimService.instance
@@ -175,6 +187,7 @@ class CaptureService : Service() {
         virtualDisplay?.release()
         imageReader?.close()
         projection?.stop()
+        toggleButton?.detach(windowManager)
         espView?.let { windowManager.removeView(it) }
         thread.quitSafely()
         super.onDestroy()
