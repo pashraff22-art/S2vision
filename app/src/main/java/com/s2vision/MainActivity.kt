@@ -118,3 +118,4 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Захват запускается...", Toast.LENGTH_SHORT).show()
         }
     }
+}
