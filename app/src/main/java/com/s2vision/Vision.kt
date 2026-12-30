@@ -96,4 +96,3 @@ object Vision {
     private fun isRed(r: Int, g: Int, b: Int): Boolean {
         return r > 140 && r > g * 1.35f && r > b * 1.35f
     }
-}
