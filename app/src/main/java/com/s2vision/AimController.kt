@@ -207,7 +207,7 @@ class AimController(private val svc: AccessibilityService) {
         svc.dispatchGesture(build(stroke), null, main)
     }
 
-    private fun reanchor() {
+        private fun reanchor() {
         release()
         main.postDelayed({
             if (hasTarget && Config.aimOn) beginGesture()
@@ -216,3 +216,4 @@ class AimController(private val svc: AccessibilityService) {
 
     private fun build(s: GestureDescription.StrokeDescription): GestureDescription =
         GestureDescription.Builder().addStroke(s).build()
+}
